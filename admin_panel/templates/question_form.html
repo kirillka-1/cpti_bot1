@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% if action == 'create' %}Создание{% else %}Редактирование{% endif %} вопроса</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .nav a:hover {
+            background: #edf2f7;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #718096;
+            margin-left: 10px;
+        }
+        
+        .btn-success {
+            background: #48bb78;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .info {
+            background: #e6f7ff;
+            color: #0050b3;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 CPTI Bot Admin</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes">Квизы</a>
+            <a href="/admin/content">База знаний</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>{% if action == 'create' %}📝 Добавление вопроса{% else %}✏️ Редактирование вопроса{% endif %}</h1>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="post" action="{% if action == 'create' %}/admin/quiz/{{ quiz_id }}/question/create{% else %}/admin/question/{{ question.id }}/edit{% endif %}">
+            <div class="form-group">
+                <label>Тип вопроса</label>
+                <select name="type" required>
+                    <option value="single_choice" {% if question and question.type == 'single_choice' %}selected{% endif %}>Один вариант</option>
+                    <option value="multiple_choice" {% if question and question.type == 'multiple_choice' %}selected{% endif %}>Несколько вариантов</option>
+                    <option value="true_false" {% if question and question.type == 'true_false' %}selected{% endif %}>Правда/Ложь</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Текст вопроса</label>
+                <textarea name="text" required placeholder="Например: В каком году был основан ЦПТИ?">{{ question.text if question else '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Объяснение (почему правильный ответ)</label>
+                <textarea name="explanation" placeholder="Например: ЦПТИ основан в 2018 году">{{ question.explanation if question else '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Порядковый номер</label>
+                <input type="number" name="order" value="{{ question.order if question else 1 }}" min="1" required>
+            </div>
+            
+            <div class="button-group">
+                <button type="submit" class="btn">
+                    {% if action == 'create' %}Создать и перейти к вариантам{% else %}Сохранить{% endif %}
+                </button>
+                <a href="/admin/quiz/{% if action == 'create' %}{{ quiz_id }}{% else %}{{ question.quiz_id }}{% endif %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+        
+        {% if action == 'edit' %}
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+            <a href="/admin/question/{{ question.id }}/options" class="btn btn-success">⚙️ Управление вариантами ответов</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

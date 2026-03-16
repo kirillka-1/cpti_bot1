@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% if action == 'create' %}Создание{% else %}Редактирование{% endif %} квиза</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .nav a:hover {
+            background: #edf2f7;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox input {
+            width: auto;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #718096;
+            margin-left: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .info {
+            background: #e6f7ff;
+            color: #0050b3;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 CPTI Bot Admin</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes" class="active">Квизы</a>
+            <a href="/admin/content">База знаний</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>{% if action == 'create' %}📝 Создание нового квиза{% else %}✏️ Редактирование квиза #{{ quiz.id }}{% endif %}</h1>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        {% if action == 'create' %}
+        <div class="info">
+            После создания квиза вы сможете добавить вопросы и варианты ответов.
+        </div>
+        {% endif %}
+        
+        <form method="post" action="{% if action == 'create' %}/admin/quiz/create{% else %}/admin/quiz/{{ quiz.id }}/edit{% endif %}">
+            <div class="form-group">
+                <label>Название квиза</label>
+                <input type="text" name="title" value="{{ quiz.title if quiz else '' }}" required placeholder="Например: История ЦПТИ">
+            </div>
+            
+            <div class="form-group">
+                <label>Тема</label>
+                <input type="text" name="topic" value="{{ quiz.topic if quiz else '' }}" required placeholder="Например: history">
+            </div>
+            
+            <div class="form-group">
+                <label>Сложность</label>
+                <select name="difficulty">
+                    <option value="easy" {% if quiz and quiz.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                    <option value="medium" {% if quiz and quiz.difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="hard" {% if quiz and quiz.difficulty == 'hard' %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Теги (через запятую)</label>
+                <input type="text" name="tags" value="{{ quiz.tags if quiz else '' }}" placeholder="проекты, история, инновации">
+            </div>
+            
+            {% if action == 'edit' %}
+            <div class="form-group checkbox">
+                <input type="checkbox" name="is_active" id="is_active" {% if quiz and quiz.is_active %}checked{% endif %}>
+                <label for="is_active">Квиз активен (доступен пользователям)</label>
+            </div>
+            {% endif %}
+            
+            <div class="button-group">
+                <button type="submit" class="btn">
+                    {% if action == 'create' %}Создать{% else %}Сохранить{% endif %}
+                </button>
+                <a href="/admin/quizzes" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+        
+        {% if action == 'edit' %}
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+            <h2 style="font-size: 18px; margin-bottom: 15px;">📋 Управление вопросами</h2>
+            <a href="/admin/quiz/{{ quiz.id }}/question/create" class="btn btn-primary" style="background: #48bb78;">➕ Добавить вопрос</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

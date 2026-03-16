@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Аналитика - CPTI Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .nav a:hover {
+            background: #edf2f7;
+        }
+        
+        .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px;
+            color: #718096;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+        
+        .btn:hover {
+            background: #38a169;
+        }
+        
+        .btn-blue {
+            background: #667eea;
+        }
+        
+        .btn-blue:hover {
+            background: #5a67d8;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Аналитика</h1>
+<div class="nav">
+    <a href="/admin/dashboard">Дашборд</a>
+    <a href="/admin/quizzes">Квизы</a>
+    <a href="/admin/content">База знаний</a>
+    <a href="/admin/campaigns">Рассылки</a>
+    <a href="/admin/analytics" class="active">Аналитика</a>
+</div>
+    </div>
+    
+    {% if error %}
+        <div class="error">
+            ❌ Ошибка загрузки данных: {{ error }}
+        </div>
+    {% endif %}
+    
+    <!-- Кнопки экспорта -->
+    <div class="export-buttons">
+        <a href="/admin/export/attempts" class="btn">📥 Экспорт попыток (CSV)</a>
+        <a href="/admin/export/users" class="btn btn-blue">📥 Экспорт пользователей (CSV)</a>
+    </div>
+    
+    <div class="stats-grid">
+        <!-- Топ пользователей -->
+        <div class="section">
+            <h2>🏆 Топ пользователей</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Telegram ID</th>
+                        <th>Попыток</th>
+                        <th>Ср. балл</th>
+                        <th>Лучший</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in top_users %}
+                    <tr>
+                        <td>{{ user.tg_id }}</td>
+                        <td>{{ user.attempts }}</td>
+                        <td>{{ "%.1f"|format(user.avg_score or 0) }}%</td>
+                        <td>{{ "%.1f"|format(user.best_score or 0) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #999;">
+                            Нет данных
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Сложные вопросы -->
+        <div class="section">
+            <h2>❌ Сложные вопросы (&lt;60% успеха)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Вопрос</th>
+                        <th>Попыток</th>
+                        <th>Успех</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in hard_questions %}
+                    <tr>
+                        <td>{{ q.text[:50] }}{% if q.text|length > 50 %}...{% endif %}</td>
+                        <td>{{ q.total_answers }}</td>
+                        <td>{{ "%.1f"|format(q.success_rate or 0) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #999;">
+                            Нет данных
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Статистика по темам -->
+        <div class="section">
+            <h2>📚 По темам</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Тема</th>
+                        <th>Попыток</th>
+                        <th>Ср. балл</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for topic in topic_stats %}
+                    <tr>
+                        <td>{{ topic.topic or 'Без темы' }}</td>
+                        <td>{{ topic.attempts or 0 }}</td>
+                        <td>{{ "%.1f"|format(topic.avg_score or 0) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #999;">
+                            Нет данных
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Ежедневная статистика -->
+        <div class="section">
+            <h2>📅 По дням (30 дней)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Попыток</th>
+                        <th>Пользователей</th>
+                        <th>Ср. балл</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in daily_stats %}
+                    <tr>
+                        <td>{{ stat.date }}</td>
+                        <td>{{ stat.attempts }}</td>
+                        <td>{{ stat.users }}</td>
+                        <td>{{ "%.1f"|format(stat.avg_score or 0) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #999;">
+                            Нет данных за 30 дней
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Создание рассылки - CPTI Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        .nav a:hover { background: #edf2f7; }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: #718096;
+            margin-left: 10px;
+        }
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📨 Управление рассылками</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes">Квизы</a>
+            <a href="/admin/content">База знаний</a>
+            <a href="/admin/campaigns" class="active">Рассылки</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>📝 Создание новой рассылки</h1>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="/admin/campaign/create">
+            <div class="form-group">
+                <label>Название кампании</label>
+                <input type="text" name="name" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Дата отправки (оставьте пустым для немедленной)</label>
+                <input type="datetime-local" name="schedule_at">
+            </div>
+            
+            <div class="form-group">
+                <label>JSON сегмента (для продвинутых)</label>
+                <textarea name="segment_json">{"role": ["user"]}</textarea>
+                <small style="color: #718096;">Пример: {"role": ["user"], "interests": ["проекты"]}</small>
+            </div>
+            
+            <div>
+                <button type="submit" class="btn">Создать</button>
+                <a href="/admin/campaigns" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Детали квиза - CPTI Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .nav a:hover {
+            background: #edf2f7;
+        }
+        
+        .back-link {
+            margin-bottom: 20px;
+        }
+        
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .questions-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .question-type {
+            color: #718096;
+            font-size: 12px;
+        }
+        
+        .options-list {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .option-item {
+            padding: 5px 0;
+            color: #4a5568;
+        }
+        
+        .correct {
+            color: #48bb78;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Детали квиза: {{ quiz.title }}</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes">Квизы</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+    
+    <div class="back-link">
+        <a href="/admin/quizzes">← Назад к списку квизов</a>
+    </div>
+    
+    <!-- Статистика квиза -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>📊 Всего попыток</h3>
+            <div class="stat-number">{{ stats.total_attempts or 0 }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>👥 Уникальных пользователей</h3>
+            <div class="stat-number">{{ stats.unique_users or 0 }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>📈 Средний балл</h3>
+            <div class="stat-number">{{ "%.1f"|format(stats.avg_score or 0) }}%</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>🏆 Лучший результат</h3>
+            <div class="stat-number">{{ "%.1f"|format(stats.max_score or 0) }}%</div>
+        </div>
+    </div>
+    
+    <!-- Вопросы квиза -->
+    <div class="questions-section">
+        <h2 style="margin-bottom: 20px;">❓ Вопросы ({{ questions|length }})</h2>
+        
+        {% for question in questions %}
+        <div class="question-card">
+            <div class="question-header">
+                <span class="question-text">Вопрос {{ loop.index }}: {{ question.text }}</span>
+                <span class="question-type">{{ question.type }}</span>
+            </div>
+            
+            {% if question.explanation %}
+            <div style="margin: 10px 0; padding: 10px; background: #f7fafc; border-radius: 5px;">
+                <strong>Объяснение:</strong> {{ question.explanation }}
+            </div>
+            {% endif %}
+            
+            <ul class="options-list">
+                {% for option in question.options %}
+                <li class="option-item {% if option.is_correct %}correct{% endif %}">
+                    • {{ option.text }}
+                    {% if option.is_correct %} ✓{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <p style="color: #999; text-align: center;">В этом квизе пока нет вопросов</p>
+        {% endfor %}
+    </div>
+</body>
+</html>

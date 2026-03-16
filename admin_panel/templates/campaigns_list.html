@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Управление рассылками - CPTI Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        .nav a:hover { background: #edf2f7; }
+        .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { background: #38a169; }
+        .btn-primary { background: #667eea; }
+        .btn-primary:hover { background: #5a67d8; }
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th {
+            background: #f7fafc;
+            padding: 12px;
+            text-align: left;
+            color: #718096;
+            font-weight: 600;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .status-draft {
+            color: #718096;
+            background: #edf2f7;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .status-scheduled {
+            color: #c05621;
+            background: #feebc8;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .status-sending {
+            color: #047857;
+            background: #d1fae5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .action-link {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📨 Управление рассылками</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes">Квизы</a>
+            <a href="/admin/content">База знаний</a>
+            <a href="/admin/campaigns" class="active">Рассылки</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+
+    <div class="content-header">
+        <h2>📋 Список кампаний</h2>
+        <a href="/admin/campaign/create" class="btn btn-primary">➕ Создать рассылку</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Статус</th>
+                <th>Запланирована</th>
+                <th>Создана</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for campaign in campaigns %}
+            <tr>
+                <td>#{{ campaign.id }}</td>
+                <td>{{ campaign.name }}</td>
+                <td>
+                    {% if campaign.status == 'draft' %}
+                        <span class="status-draft">Черновик</span>
+                    {% elif campaign.status == 'scheduled' %}
+                        <span class="status-scheduled">Запланирована</span>
+                    {% elif campaign.status == 'sending' %}
+                        <span class="status-sending">Отправляется</span>
+                    {% else %}
+                        {{ campaign.status }}
+                    {% endif %}
+                </td>
+                <td>{{ campaign.schedule_at or 'Не запланирована' }}</td>
+                <td>{{ campaign.created_at }}</td>
+                <td>
+                    <a href="/admin/campaign/{{ campaign.id }}" class="action-link">👁️</a>
+                    <a href="/admin/campaign/{{ campaign.id }}/preview" class="action-link">👀</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                    Нет созданных рассылок. Создайте первую!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

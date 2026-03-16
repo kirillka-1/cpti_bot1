@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Дашборд - CPTI Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .nav a:hover {
+            background: #edf2f7;
+        }
+        
+        .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: #2d3748;
+            margin: 30px 0 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .stat-label {
+            color: #718096;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .table-container h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px;
+            color: #718096;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .funnel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .funnel-step {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin: 0 5px;
+        }
+        
+        .funnel-step .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .funnel-step .label {
+            color: #718096;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .funnel-step .percent {
+            color: #48bb78;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 CPTI Bot Admin</h1>
+        <div class="nav">
+            <a href="/admin/dashboard" class="active">Дашборд</a>
+            <a href="/admin/quizzes">Квизы</a>
+            <a href="/admin/content">База знаний</a>
+            <a href="/admin/campaigns">Рассылки</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+    
+    {% if error %}
+        <div class="error">
+            ❌ Ошибка: {{ error }}
+        </div>
+    {% endif %}
+    
+    <!-- Основная статистика -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>👥 Всего пользователей</h3>
+            <div class="stat-number">{{ users }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>📚 Активных квизов</h3>
+            <div class="stat-number">{{ quizzes }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>🎯 Прохождений</h3>
+            <div class="stat-number">{{ attempts }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>📊 Всего статей</h3>
+            <div class="stat-number">{{ articles_count }}</div>
+        </div>
+    </div>
+    
+    <!-- Активность DAU/WAU/MAU -->
+    <div class="section-title">📈 Активные пользователи</div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>📅 За день (DAU)</h3>
+            <div class="stat-number">{{ dau }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>📆 За неделю (WAU)</h3>
+            <div class="stat-number">{{ wau }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>🗓️ За месяц (MAU)</h3>
+            <div class="stat-number">{{ mau }}</div>
+        </div>
+    </div>
+    
+    <!-- Воронка конверсии -->
+    <div class="section-title">🔄 Воронка конверсии</div>
+    <div class="funnel">
+        <div class="funnel-step">
+            <div class="value">{{ total_users }}</div>
+            <div class="label">Всего пользователей</div>
+            <div class="percent">100%</div>
+        </div>
+        <div class="funnel-step">
+            <div class="value">{{ users_with_profile }}</div>
+            <div class="label">Заполнили профиль</div>
+            <div class="percent">{{ "%.1f"|format((users_with_profile/total_users*100) if total_users > 0 else 0) }}%</div>
+        </div>
+        <div class="funnel-step">
+            <div class="value">{{ users_with_attempts }}</div>
+            <div class="label">Прошли квиз</div>
+            <div class="percent">{{ "%.1f"|format((users_with_attempts/total_users*100) if total_users > 0 else 0) }}%</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <!-- Популярные квизы -->
+        <div class="table-container">
+            <h2>🔥 Популярные квизы</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Попыток</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in popular_quizzes %}
+                    <tr>
+                        <td>{{ quiz.title }}</td>
+                        <td>{{ quiz.attempts_count }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" style="text-align: center; color: #999;">
+                            Нет данных
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Статистика по дням -->
+        <div class="table-container">
+            <h2>📊 Активность за неделю</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Попыток</th>
+                        <th>Пользователей</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in daily_stats %}
+                    <tr>
+                        <td>{{ stat.date }}</td>
+                        <td>{{ stat.attempts }}</td>
+                        <td>{{ stat.users }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #999;">
+                            Нет данных за неделю
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

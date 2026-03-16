@@ -1,0 +1,75 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: cpti_postgres
+    environment:
+      POSTGRES_DB: cpti_bot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - cpti_network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: cpti_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cpti.ru
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    networks:
+      - cpti_network
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: cpti_bot
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN}
+      ADMIN_IDS: ${ADMIN_IDS}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: cpti_bot
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - cpti_network
+
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile.admin
+    container_name: cpti_admin
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: cpti_bot
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - cpti_network
+
+networks:
+  cpti_network:
+    driver: bridge
+
+volumes:
+  postgres_data:

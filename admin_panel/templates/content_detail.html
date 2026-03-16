@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ article.title }} - CPTI Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        .nav a:hover { background: #edf2f7; }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .article-header {
+            margin-bottom: 30px;
+        }
+        .article-type {
+            color: #718096;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        h1 {
+            margin: 10px 0;
+            color: #2d3748;
+        }
+        .tags {
+            color: #718096;
+            font-size: 14px;
+        }
+        .article-body {
+            line-height: 1.6;
+            color: #4a5568;
+            white-space: pre-wrap;
+        }
+        .actions {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .btn-secondary {
+            background: #718096;
+        }
+        .btn-danger {
+            background: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 База знаний</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes">Квизы</a>
+            <a href="/admin/content" class="active">База знаний</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+
+    <div class="back-link">
+        <a href="/admin/content">← Назад к списку</a>
+    </div>
+
+    <div class="container">
+        <div class="article-header">
+            <div class="article-type">{{ article.type }}</div>
+            <h1>{{ article.title }}</h1>
+            <div class="tags">Теги: {{ article.tags or 'нет' }}</div>
+        </div>
+
+        <div class="article-body">
+            {{ article.body }}
+        </div>
+
+        <div class="actions">
+            <a href="/admin/content/{{ article.id }}/edit" class="btn">✏️ Редактировать</a>
+            <form method="post" action="/admin/content/{{ article.id }}/delete" style="display: inline;" onsubmit="return confirm('Удалить статью?');">
+                <button type="submit" class="btn btn-danger">🗑️ Удалить</button>
+            </form>
+            <a href="/admin/content" class="btn btn-secondary">Отмена</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Управление квизами - CPTI Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav a {
+            text-decoration: none;
+            color: #4a5568;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .nav a:hover {
+            background: #edf2f7;
+        }
+        
+        .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .upload-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .upload-section h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .upload-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .upload-form input[type="file"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 250px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: #38a169;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-danger {
+            background: #f56565;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 0 2px;
+        }
+        
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .table-header h2 {
+            color: #2d3748;
+            font-size: 18px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px;
+            color: #718096;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+            white-space: nowrap;
+        }
+        
+        .status-active {
+            color: #48bb78;
+            font-weight: 500;
+        }
+        
+        .status-inactive {
+            color: #f56565;
+            font-weight: 500;
+        }
+        
+        .action-link {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 2px;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        
+        .action-link:hover {
+            background: #edf2f7;
+        }
+        
+        .delete-form {
+            display: inline;
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #f56565;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+        }
+        
+        .delete-btn:hover {
+            background: #fed7d7;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Управление квизами</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Дашборд</a>
+            <a href="/admin/quizzes" class="active">Квизы</a>
+            <a href="/admin/content">База знаний</a>
+            <a href="/admin/campaigns">Рассылки</a>
+            <a href="/admin/analytics">Аналитика</a>
+        </div>
+    </div>
+    
+    <!-- Загрузка квиза через Excel -->
+    <div class="upload-section">
+        <h2>📤 Загрузить квиз из Excel</h2>
+        <form class="upload-form" id="uploadForm">
+            <input type="file" id="excelFile" accept=".xlsx,.xls" required>
+            <button type="submit" class="btn">Загрузить</button>
+        </form>
+        <div id="uploadMessage"></div>
+    </div>
+    
+    <!-- Список квизов -->
+    <div class="table-container">
+        <div class="table-header">
+            <h2>📋 Существующие квизы</h2>
+            <div class="action-buttons">
+                <a href="/admin/quiz/create" class="btn btn-primary">➕ Создать квиз</a>
+            </div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Тема</th>
+                    <th>Сложность</th>
+                    <th>Теги</th>
+                    <th>Вопросов</th>
+                    <th>Попыток</th>
+                    <th>Ср. балл</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quiz in quizzes %}
+                <tr>
+                    <td>#{{ quiz.id }}</td>
+                    <td>{{ quiz.title }}</td>
+                    <td>{{ quiz.topic or '-' }}</td>
+                    <td>{{ quiz.difficulty or 'easy' }}</td>
+                    <td>{{ quiz.tags or '-' }}</td>
+                    <td>{{ quiz.questions_count or 0 }}</td>
+                    <td>{{ quiz.attempts_count or 0 }}</td>
+                    <td>{{ "%.1f"|format(quiz.avg_score or 0) }}%</td>
+                    <td>
+                        {% if quiz.is_active %}
+                            <span class="status-active">✅ Активен</span>
+                        {% else %}
+                            <span class="status-inactive">❌ Неактивен</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/admin/quiz/{{ quiz.id }}" class="action-link" title="Просмотр">👁️</a>
+                        <a href="/admin/quiz/{{ quiz.id }}/edit" class="action-link" title="Редактировать">✏️</a>
+                        <form method="post" action="/admin/quiz/{{ quiz.id }}/delete" class="delete-form" onsubmit="return confirm('Удалить квиз? Это действие нельзя отменить.');">
+                            <button type="submit" class="delete-btn" title="Удалить">🗑️</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align: center; color: #999; padding: 40px;">
+                        Нет созданных квизов. Создайте первый!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        document.getElementById('uploadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const file = document.getElementById('excelFile').files[0];
+            if (!file) {
+                alert('Выберите файл');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const resultDiv = document.getElementById('uploadMessage');
+            resultDiv.innerHTML = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/admin/upload-quiz', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = `<div class="message success">✅ ${data.message}</div>`;
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    resultDiv.innerHTML = `<div class="message error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="message error">❌ Ошибка: ${error}</div>`;
+            }
+        };
+    </script>
+</body>
+</html>
